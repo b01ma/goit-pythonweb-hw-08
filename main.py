@@ -5,8 +5,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.contacts import router as contacts_router
 from src.conf.config import setup_logging, settings
-from src.database.db import engine, init_db
-from src.database.models import Base
 
 # Initialize logging
 setup_logging(settings.LOG_LEVEL)
@@ -39,10 +37,6 @@ async def startup_event():
     logger.info("Starting up application...")
     logger.info(f"Environment: {settings.APP_ENV}")
     logger.info(f"Database URL: {settings.database_url}")
-    
-    # Create all database tables
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database tables initialized")
 
 
 # Shutdown event
