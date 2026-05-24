@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import String, func
+from sqlalchemy import Date, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.database.db import Base
@@ -16,7 +16,7 @@ class Contact(Base):
     last_name: Mapped[str] = mapped_column(String(50), nullable=False)
     email: Mapped[str] = mapped_column(String(100), nullable=False, unique=True, index=True)
     phone: Mapped[str] = mapped_column(String(20), nullable=False, unique=True, index=True)
-    birthday: Mapped[str] = mapped_column(String(10), nullable=False)  # Format: YYYY-MM-DD
+    birthday: Mapped[date] = mapped_column(Date, nullable=False)
     additional_data: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(

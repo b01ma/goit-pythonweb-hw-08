@@ -27,6 +27,7 @@ router = APIRouter(prefix="/api/contacts", tags=["contacts"])
     responses={
         201: {"description": "Contact created successfully"},
         400: {"description": "Invalid input data"},
+        409: {"description": "Email or phone already exists"},
         500: {"description": "Internal server error"},
     },
 )
@@ -145,6 +146,7 @@ def get_contact(
         200: {"description": "Contact updated successfully"},
         404: {"description": "Contact not found"},
         400: {"description": "Invalid input data"},
+        409: {"description": "Email or phone already exists"},
         500: {"description": "Internal server error"},
     },
 )

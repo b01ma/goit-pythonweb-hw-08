@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Generic, List, Optional, TypeVar
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 T = TypeVar("T")
@@ -14,12 +14,15 @@ class ContactBase(BaseModel):
     last_name: str = Field(..., min_length=1, max_length=50, description="Last name")
     email: EmailStr = Field(..., description="Email address")
     phone: str = Field(..., min_length=10, max_length=20, description="Phone number")
-    birthday: str = Field(
-        ...,
-        pattern=r"^\d{4}-\d{2}-\d{2}$",
-        description="Birthday in YYYY-MM-DD format",
-    )
+    birthday: date = Field(..., description="Birthday in YYYY-MM-DD format")
     additional_data: Optional[str] = Field(None, max_length=500, description="Additional info")
+
+    @field_validator("birthday")
+    @classmethod
+    def validate_birthday(cls, value: date) -> date:
+        if value > date.today():
+            raise ValueError("Birthday must not be in the future")
+        return value
 
 
 class ContactCreate(ContactBase):
@@ -35,8 +38,15 @@ class ContactUpdate(BaseModel):
     last_name: Optional[str] = Field(None, min_length=1, max_length=50)
     email: Optional[EmailStr] = None
     phone: Optional[str] = Field(None, min_length=10, max_length=20)
-    birthday: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    birthday: Optional[date] = None
     additional_data: Optional[str] = Field(None, max_length=500)
+
+    @field_validator("birthday")
+    @classmethod
+    def validate_birthday(cls, value: Optional[date]) -> Optional[date]:
+        if value is not None and value > date.today():
+            raise ValueError("Birthday must not be in the future")
+        return value
 
 
 class ContactResponse(ContactBase):

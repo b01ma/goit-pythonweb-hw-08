@@ -54,6 +54,28 @@ class InvalidPhoneNumber(APIException):
         )
 
 
+class DuplicateEmail(APIException):
+    """Duplicate email exception."""
+
+    def __init__(self, email: str):
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            error="Duplicate email",
+            detail=f"Email '{email}' is already in use.",
+        )
+
+
+class DuplicatePhoneNumber(APIException):
+    """Duplicate phone number exception."""
+
+    def __init__(self, phone: str):
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            error="Duplicate phone number",
+            detail=f"Phone number '{phone}' is already in use.",
+        )
+
+
 class InvalidBirthday(APIException):
     """Invalid birthday exception."""
 

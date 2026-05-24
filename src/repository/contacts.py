@@ -1,15 +1,28 @@
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import List, Optional
 
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from src.database.models import Contact
-from src.exceptions import ContactNotFound, DatabaseError
+from src.exceptions import ContactNotFound, DatabaseError, DuplicateEmail, DuplicatePhoneNumber
 from src.schemas import ContactCreate, ContactUpdate
 
 logger = logging.getLogger(__name__)
+
+
+def _raise_duplicate_field_error(error: IntegrityError, email: Optional[str], phone: Optional[str]) -> None:
+    error_message = str(error.orig).lower()
+    constraint_name = getattr(getattr(error.orig, "diag", None), "constraint_name", "") or ""
+
+    if "email" in constraint_name or "email" in error_message:
+        raise DuplicateEmail(email or "") from error
+    if "phone" in constraint_name or "phone" in error_message:
+        raise DuplicatePhoneNumber(phone or "") from error
+
+    raise DatabaseError("Unique constraint violation") from error
 
 
 class ContactRepository:
@@ -43,6 +56,10 @@ class ContactRepository:
             db.refresh(contact)
             logger.info(f"Created contact: {contact}")
             return contact
+        except IntegrityError as e:
+            db.rollback()
+            logger.warning(f"Duplicate contact field while creating contact: {str(e)}")
+            _raise_duplicate_field_error(e, contact_data.email, contact_data.phone)
         except Exception as e:
             db.rollback()
             logger.error(f"Failed to create contact: {str(e)}")
@@ -159,7 +176,7 @@ class ContactRepository:
 
         for contact in all_contacts:
             try:
-                birthday_date = datetime.strptime(contact.birthday, "%Y-%m-%d").date()
+                birthday_date = contact.birthday
                 # Replace year with current year to check if birthday is coming up
                 birthday_this_year = birthday_date.replace(year=today.year)
 
@@ -175,7 +192,7 @@ class ContactRepository:
                 continue
 
         total = len(upcoming)
-        upcoming = sorted(upcoming, key=lambda c: datetime.strptime(c.birthday, "%Y-%m-%d").date())
+        upcoming = sorted(upcoming, key=lambda c: c.birthday)
         result = upcoming[skip : skip + limit]
 
         logger.debug(f"Found {total} contacts with upcoming birthdays")
@@ -208,6 +225,11 @@ class ContactRepository:
             db.refresh(contact)
             logger.info(f"Updated contact: {contact}")
             return contact
+        except IntegrityError as e:
+            db.rollback()
+            logger.warning(f"Duplicate contact field while updating contact {contact_id}: {str(e)}")
+            update_data = contact_data.model_dump(exclude_unset=True)
+            _raise_duplicate_field_error(e, update_data.get("email"), update_data.get("phone"))
         except Exception as e:
             db.rollback()
             logger.error(f"Failed to update contact {contact_id}: {str(e)}")

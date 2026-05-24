@@ -237,7 +237,7 @@ curl -X DELETE "http://localhost:8000/api/contacts/1"
 | last_name | string | yes | 1-50 characters |
 | email | string | yes | Valid email, unique |
 | phone | string | yes | 10-20 characters, unique |
-| birthday | string | yes | YYYY-MM-DD format |
+| birthday | date | yes | YYYY-MM-DD format |
 | additional_data | string | no | Max 500 characters |
 | created_at | datetime | auto | Automatic on creation |
 | updated_at | datetime | auto | Automatic on creation and update |
