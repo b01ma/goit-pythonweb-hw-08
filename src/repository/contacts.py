@@ -1,6 +1,6 @@
 import logging
 from datetime import date, timedelta
-from typing import List, Optional
+from typing import List, NoReturn, Optional
 
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
@@ -13,7 +13,9 @@ from src.schemas import ContactCreate, ContactUpdate
 logger = logging.getLogger(__name__)
 
 
-def _raise_duplicate_field_error(error: IntegrityError, email: Optional[str], phone: Optional[str]) -> None:
+def _raise_duplicate_field_error(
+    error: IntegrityError, email: Optional[str], phone: Optional[str]
+) -> NoReturn:
     error_message = str(error.orig).lower()
     constraint_name = getattr(getattr(error.orig, "diag", None), "constraint_name", "") or ""
 
